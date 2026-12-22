@@ -74,12 +74,12 @@
 
     /* A blade leaving a scabbard: a bright metallic scrape that rises and
        falls away, over a low swell for weight. */
-    var playSword = function () {
+    var playSword = function (delay) {
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       var ctx = new Ctx();
       if (ctx.state === "suspended" && ctx.resume) ctx.resume();
-      var t = ctx.currentTime + 0.02;
+      var t = ctx.currentTime + Math.max(0.02, delay || 0);
 
       // Metallic scrape — filtered noise with a sweeping resonant band
       var len = Math.floor(ctx.sampleRate * 0.9);
@@ -104,10 +104,24 @@
 
       var ng = ctx.createGain();
       ng.gain.setValueAtTime(0.0001, t);
-      ng.gain.exponentialRampToValueAtTime(0.32, t + 0.05);
-      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+      // Loud and long enough for a phone speaker; the band filter takes most of it
+      ng.gain.exponentialRampToValueAtTime(1.5, t + 0.05);
+      ng.gain.exponentialRampToValueAtTime(0.9, t + 0.45);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
 
       noise.connect(band); band.connect(ring); ring.connect(ng); ng.connect(ctx.destination);
+
+      // The blade rings as it settles
+      [2140, 3410, 5270].forEach(function (hz, i) {
+        var tone = ctx.createOscillator();
+        var g = ctx.createGain();
+        tone.frequency.value = hz;
+        g.gain.setValueAtTime(0.0001, t + 0.3);
+        g.gain.exponentialRampToValueAtTime(0.09 / (i + 1), t + 0.34);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+        tone.connect(g); g.connect(ctx.destination);
+        tone.start(t + 0.3); tone.stop(t + 1.55);
+      });
 
       // Low swell underneath
       var sub = ctx.createOscillator();
@@ -131,13 +145,28 @@
       try { sessionStorage.setItem("inlpm-intro", "seen"); } catch (e) {}
     };
 
+    // Matches the CSS fade-out, plus a beat
+    var timer = setTimeout(dismiss, 4400);
+    // When the blade starts to move, as in the blade-draw animation-delay
+    var DRAW_AT = 150;
+
+    var replay = function () {
+      if (intro.getAnimations) {
+        intro.getAnimations({ subtree: true }).forEach(function (a) { a.currentTime = 0; a.play(); });
+        clearTimeout(timer);
+        timer = setTimeout(dismiss, 4400);
+      }
+      playSword(DRAW_AT / 1000);
+    };
+
     if (soundBtn) {
       soundBtn.addEventListener("click", function () {
         wantsSound = !wantsSound;
         try { localStorage.setItem(SOUND_KEY, wantsSound ? "on" : "off"); } catch (e) {}
         setSoundLabel();
-        // The click itself is the gesture that unlocks audio
-        if (wantsSound) playSword();
+        // The click itself is the gesture that unlocks audio. Draw the sword
+        // again with it, so the sound is never heard over a still picture.
+        if (wantsSound) replay();
       });
     }
 
@@ -149,11 +178,12 @@
       }
     });
 
-    // Timed to land with the glint
-    if (wantsSound) setTimeout(playSword, 800);
-
-    // Matches the CSS fade-out, plus a beat
-    setTimeout(dismiss, 4400);
+    // Timed to the blade's first movement, wherever the animation has got to
+    if (wantsSound) {
+      var blade = $(".intro-blade img", intro);
+      var drawn = blade.getAnimations && blade.getAnimations()[0];
+      playSword((DRAW_AT - (drawn ? drawn.currentTime : 0)) / 1000);
+    }
   }
 
   /* --- Header state ----------------------------------------------------- */

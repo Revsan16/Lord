@@ -734,6 +734,67 @@ p:last-child {
   margin-top: 2rem;
 }
 
+/* The next conference, as one large button in the hero */
+.next-event {
+  display: grid;
+  grid-template-columns: clamp(6.25rem, 28%, 9rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.85rem, 2.5vw, 1.35rem);
+  max-width: 32rem;
+  margin-top: 2rem;
+  padding-right: clamp(0.85rem, 2.5vw, 1.35rem);
+  overflow: hidden;
+  background: var(--ember);
+  color: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  transition: background var(--micro) var(--ease), box-shadow var(--micro) var(--ease);
+}
+
+.next-event:hover {
+  background: #a5340a;
+  color: #fff;
+  box-shadow: var(--lift-hi);
+}
+
+.next-event img {
+  width: 100%;
+  height: 100%;
+  min-height: 6.25rem;
+  object-fit: cover;
+}
+
+.next-event-text {
+  display: grid;
+  gap: 0.15rem;
+  padding-block: 0.85rem;
+  line-height: 1.3;
+}
+
+.next-event-label {
+  font-size: 0.9375rem;
+}
+
+.next-event strong {
+  font-family: var(--display);
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.next-event > i {
+  font-size: 1.35rem;
+  transition: transform var(--micro) var(--ease);
+}
+
+.next-event:hover > i {
+  transform: translateX(4px);
+}
+
+.next-event + .btn-row {
+  margin-top: 1.25rem;
+}
+
 /* -------------------------------------------------------------
    8. Service card — the answer to "when can I come?"
    Sits in the hero because it is the single most-wanted fact.
@@ -2634,6 +2695,7 @@ p:last-child {
   font-size: 0.6875rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  text-wrap: balance;
   color: var(--brass-lit);
   opacity: 0;
   animation: line-rise 800ms var(--ease) 2300ms both;
@@ -2684,9 +2746,53 @@ p:last-child {
   font-size: 1rem;
 }
 
-@media (max-width: 30em) {
-  .intro-sound span {
-    display: none;
+/* On an upright screen, filling the height with a wide sword leaves only a
+   strip of blade running behind the words. Show the whole sword instead,
+   with the words beneath it, on the picture's own black. */
+@media (max-aspect-ratio: 1/1) {
+  .has-intro .intro {
+    grid-template-columns: 100%;
+    align-content: center;
+    gap: clamp(0.5rem, 3vh, 2rem);
+    padding-bottom: 4.5rem;
+    background: #000;
+  }
+
+  .intro-blade {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 1760 / 668;
+    -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
+    mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
+  }
+
+  .intro-blade img {
+    animation-name: blade-draw-whole;
+  }
+
+  .intro-copy {
+    width: min(46rem, 100% - 2rem);
+  }
+
+  /* Sized so each of the three lines stays on one line */
+  .intro-verse {
+    font-size: min(4.5vw, 2.6rem);
+    line-height: 1.5;
+  }
+}
+
+@keyframes blade-draw-whole {
+  0% {
+    opacity: 0;
+    transform: translateX(-70%);
+  }
+  30%,
+  100% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
   }
 }
 
@@ -3168,11 +3274,6 @@ p:last-child {
 .banner-cta a.btn-gold,
 .banner-cta a.btn-gold:hover {
   color: var(--ink);
-}
-
-.banner-cta a.btn-primary,
-.banner-cta a.btn-primary:hover {
-  color: #fff;
 }
 
 .banner-cta-actions {
