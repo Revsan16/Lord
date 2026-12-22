@@ -9,6 +9,11 @@
 <meta property="og:url" content="https://www.inlpm.com/blog/ascend-2027.html">
 <meta property="og:image" content="https://www.inlpm.com/blog/images/ascend-2027.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+// Always open at the ASCEND top, even from a link shared as ...#register, or on refresh.
+history.scrollRestoration = 'manual';
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+</script>
 <link rel="icon" href="../assets/img/brand/crest-bronze.png?v=25">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +28,7 @@ body{margin:0;background:var(--bg);color:var(--navy);font:400 18px/1.6 Lora,Geor
 .in{width:min(1120px,100% - 40px);margin-inline:auto}
 a{color:var(--blue)}
 :focus-visible{outline:3px solid #2f8cff;outline-offset:3px;border-radius:4px}
+[tabindex="-1"]:focus{outline:0}
 /* the poster's lettering: Source Serif for titles and topics, Lora for the rest, a wide sans for ASCEND 2027 */
 h1,h2,.level,.when,.topics{font-family:"Source Serif 4",Georgia,serif;font-variation-settings:"opsz" 60}
 h1,h2{line-height:1.08;margin:0;text-wrap:balance}
@@ -219,6 +225,14 @@ sound.addEventListener('click', function () {
   showControls(); film.muted = false; film.loop = false; film.currentTime = 0; film.play(); film.focus();
 });
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) { film.autoplay = false; film.pause(); showControls(); }
+
+// The menu scrolls without changing the address, so a link copied at any point still opens at the top.
+document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    var to = document.querySelector(a.hash);
+    e.preventDefault(); to.scrollIntoView(); to.tabIndex = -1; to.focus({ preventScroll: true });
+  });
+});
 
 // Nothing is stored: the browser checks the fields, then the details go out as a WhatsApp or mail draft.
 form.addEventListener('submit', function (e) {
