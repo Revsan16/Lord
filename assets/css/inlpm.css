@@ -3170,6 +3170,11 @@ p:last-child {
   color: var(--ink);
 }
 
+.banner-cta a.btn-primary,
+.banner-cta a.btn-primary:hover {
+  color: #fff;
+}
+
 .banner-cta-actions {
   display: flex;
   flex-wrap: wrap;
